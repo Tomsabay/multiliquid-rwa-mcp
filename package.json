@@ -1,0 +1,32 @@
+{
+  "name": "@multiliquid/mcp-server",
+  "version": "0.1.0",
+  "description": "Unofficial community MCP Server & Live 24/7 RWA Liquidity / Capital-Provider Spread Benchmark for Multiliquid (Uniform Labs) across Ethereum & Solana Mainnet.",
+  "type": "module",
+  "main": "src/server.mjs",
+  "bin": {
+    "multiliquid-mcp": "bin/multiliquid-mcp.mjs"
+  },
+  "scripts": {
+    "start": "node bin/multiliquid-mcp.mjs",
+    "test": "node --test test/multiliquid-mcp.test.mjs",
+    "test:live": "LIVE_TEST=1 node --test test/multiliquid-mcp.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "multiliquid",
+    "uniform-labs",
+    "rwa",
+    "treasury",
+    "usdc",
+    "ethereum",
+    "solana",
+    "claude",
+    "cursor"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

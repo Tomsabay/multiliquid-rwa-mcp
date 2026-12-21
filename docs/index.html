@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiliquid Live 24/7 RWA Liquidity Benchmark &amp; MCP Server — Prototype for Uniform Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b10;
+      --surface: #101620;
+      --surface2: #161f2d;
+      --border: rgba(232, 240, 248, 0.1);
+      --ink: #f1f5f9;
+      --muted: #93a3b8;
+      --gold: #eab308;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.5; }
+    .mono { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 22px 64px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px; }
+    .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: var(--gold); text-transform: uppercase; }
+    .pill { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 5px 10px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4); }
+    h1 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(34px, 4.6vw, 54px); margin: 6px 0 10px; line-height: 1.04; }
+    h1 em { color: var(--emerald); font-style: italic; }
+    .lead { color: var(--muted); max-width: 820px; font-size: 15px; margin: 0 0 22px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+    .kpi strong { display: block; margin-top: 6px; font-size: 24px; font-family: 'IBM Plex Mono', monospace; }
+    .kpi small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+    .split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    h2 { font-size: 16px; margin: 0; }
+    select, input, button {
+      background: var(--surface2); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 11px; font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    }
+    button { cursor: pointer; border-color: rgba(16, 185, 129, 0.45); }
+    button.primary { background: var(--emerald); color: #051610; font-weight: 600; border-color: var(--emerald); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+    td { padding: 9px 6px; border-bottom: 1px solid rgba(232, 240, 248, 0.05); }
+    .badge { font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+    .b-evm { background: rgba(56, 189, 248, 0.14); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .b-svm { background: rgba(16, 185, 129, 0.14); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4); }
+    pre { background: #05070b; border: 1px solid var(--border); border-radius: 10px; padding: 13px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; overflow-x: auto; color: #dbe7f5; margin: 0; white-space: pre-wrap; word-break: break-word; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    a { color: var(--sky); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 960px) { .kpis, .split { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="eyebrow">MULTILIQUID (UNIFORM LABS) · LIVE 24/7 RWA LIQUIDITY BENCHMARK &amp; MCP SERVER</div>
+        <div class="mono" style="font-size:12px;color:var(--muted);">Zero-Key Real-Time Browser Feed from api.multiliquid.xyz/v1 (CORS=*)</div>
+      </div>
+      <div class="pill">COMMUNITY PROTOTYPE · READY FOR @MULTILIQUID TRANSFER</div>
+    </div>
+
+    <h1>Live 24/7 Institutional <em>RWA Swap Depth</em> &amp; AI Treasury MCP</h1>
+    <p class="lead">
+      Direct browser telemetry from <code>https://api.multiliquid.xyz/v1</code> comparing live Ethereum &amp; Solana RWA pairs (<code>WTGXX</code>, <code>BENJI</code>, <code>USTB</code>, <code>VBILL</code>, <code>JTRSY</code>, <code>ACRED</code>, <code>ULTRA</code>, <code>TSY</code>), capital-provider quote depth, multi-tier ticket quotes, and a 6-tool zero-dependency MCP server for Claude Desktop &amp; Cursor.
+    </p>
+
+    <div class="kpis">
+      <div class="kpi"><label>ETHEREUM MAINNET PAIRS</label><strong id="kpi-evm" style="color:var(--sky);">Loading...</strong><small id="kpi-evm-lat">api.multiliquid.xyz/v1/swap/pairs</small></div>
+      <div class="kpi"><label>SOLANA MAINNET PAIRS</label><strong id="kpi-svm" style="color:var(--emerald);">Loading...</strong><small id="kpi-svm-lat">api.multiliquid.xyz/v1/swap/pairs</small></div>
+      <div class="kpi"><label>TOP MULTI-CP DEPTH</label><strong id="kpi-cp" style="color:var(--gold);">—</strong><small>Simultaneous competing capital providers</small></div>
+      <div class="kpi"><label>LIVE QUOTE RTT</label><strong id="kpi-rtt" style="color:var(--emerald);">—</strong><small>Zero-key atomic swap quote latency</small></div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="card-head">
+          <h2>1. Live Multi-Tier Capital-Provider Quote Benchmark</h2>
+          <div class="controls" style="margin:0;">
+            <select id="sel-net">
+              <option value="evm-mainnet">Ethereum Mainnet</option>
+              <option value="svm-mainnet">Solana Mainnet</option>
+            </select>
+            <select id="sel-pair"></select>
+            <button class="primary" id="btn-quote">Run Live $10k / $100k / $1M Quote</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;margin-bottom:14px;">
+          <table>
+            <thead>
+              <tr><th>Ticket Size</th><th>Amount Out</th><th>Price</th><th>Winning Provider</th><th>Alts</th><th>RTT</th></tr>
+            </thead>
+            <tbody id="quote-rows"><tr><td colspan="6" class="mono" style="color:var(--muted);">Loading live quotes...</td></tr></tbody>
+          </table>
+        </div>
+        <h2 style="margin:14px 0 8px;">Raw Winning Quote Payload (Live API)</h2>
+        <pre id="raw-quote">Waiting for first live quote...</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>2. Claude / Cursor AI Treasury MCP Config</h2>
+          <button id="btn-copy">Copy JSON</button>
+        </div>
+        <pre id="cfg-json">{
+  "mcpServers": {
+    "multiliquid": {
+      "command": "npx",
+      "args": ["-y", "@multiliquid/mcp-server"]
+    }
+  }
+}</pre>
+        <h2 style="margin:16px 0 10px;">3. Live USDC RWA Pair Directory (ETH + Solana)</h2>
+        <div style="max-height:360px;overflow-y:auto;">
+          <table>
+            <thead><tr><th>Network</th><th>Pair</th><th>Issuer</th><th>CPs</th></tr></thead>
+            <tbody id="pair-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="mono" style="font-size:11.5px;color:var(--muted);">
+      Built by QuantEdge Labs (MIT) · Repo: <a href="https://github.com/Tomsabay/multiliquid-rwa-mcp" target="_blank">github.com/Tomsabay/multiliquid-rwa-mcp</a> · Live API: <a href="https://api.multiliquid.xyz/v1/info" target="_blank">api.multiliquid.xyz/v1/info</a> · Docs: <a href="https://docs.multiliquid.xyz" target="_blank">docs.multiliquid.xyz</a>
+    </p>
+  </div>
+
+  <script>
+    const API = 'https://api.multiliquid.xyz/v1';
+    const USER_EVM = '0x2222222222222222222222222222222222222222';
+    const USER_SVM = '11111111111111111111111111111111';
+    let cache = { 'evm-mainnet': [], 'svm-mainnet': [] };
+
+    async function fetchTimed(url) {
+      const t0 = performance.now();
+      const r = await fetch(url);
+      const ms = Math.round(performance.now() - t0);
+      const data = await r.json();
+      return { ok: r.ok, ms, data };
+    }
+
+    function populateSelector() {
+      const net = document.getElementById('sel-net').value;
+      const sel = document.getElementById('sel-pair');
+      sel.innerHTML = '';
+      const usdcPairs = cache[net].filter((p) => p.inputToken.symbol === 'USDC');
+      usdcPairs.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `USDC -> ${p.outputToken.symbol} (${(p.capitalProviders || []).length} CPs)`;
+        if (p.outputToken.symbol === 'WTGXX' || p.outputToken.symbol === 'TSY') opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    async function runQuotes() {
+      const net = document.getElementById('sel-net').value;
+      const usdcPairs = cache[net].filter((p) => p.inputToken.symbol === 'USDC');
+      const pair = usdcPairs[Number(document.getElementById('sel-pair').value) || 0];
+      if (!pair) return;
+      const tbody = document.getElementById('quote-rows');
+      tbody.innerHTML = '<tr><td colspan="6" class="mono" style="color:var(--gold);">Fetching live multi-tier quotes...</td></tr>';
+      const user = net.startsWith('svm') ? USER_SVM : USER_EVM;
+      const tiers = ['10000', '100000', '1000000'];
+      const results = await Promise.all(tiers.map(async (amt) => {
+        const qs = new URLSearchParams({ network: net, inputToken: pair.inputToken.address, outputToken: pair.outputToken.address, amountIn: amt, user });
+        try {
+          return { amt, ...(await fetchTimed(`${API}/swap/quote?${qs}`)) };
+        } catch (err) {
+          return { amt, ok: false, ms: 0, data: { error: String(err) } };
+        }
+      }));
+      tbody.innerHTML = '';
+      let firstOk = null;
+      results.forEach((r) => {
+        const tr = document.createElement('tr');
+        if (r.ok && r.data.amountOut) {
+          if (!firstOk) firstOk = r;
+          const cpName = r.data.capitalProvider?.name || r.data.capitalProvider?.id?.slice(0, 12) || 'Active CP';
+          tr.innerHTML = `<td class="mono">$${Number(r.amt).toLocaleString()}</td><td class="mono" style="color:var(--emerald);">${Number(r.data.amountOut).toLocaleString(undefined,{maximumFractionDigits:4})} ${pair.outputToken.symbol}</td><td class="mono">${r.data.price}</td><td>${cpName}</td><td class="mono">${(r.data.alternatives || []).length}</td><td class="mono">${r.ms}ms</td>`;
+        } else {
+          tr.innerHTML = `<td class="mono">$${Number(r.amt).toLocaleString()}</td><td colspan="5" class="mono" style="color:var(--muted);">${r.data?.message || r.data?.error || 'Quote cap / unavailable'}</td>`;
+        }
+        tbody.appendChild(tr);
+      });
+      if (firstOk) {
+        document.getElementById('kpi-rtt').textContent = `${firstOk.ms}ms`;
+        document.getElementById('raw-quote').textContent = JSON.stringify(firstOk.data, null, 2).slice(0, 1800);
+      }
+    }
+
+    async function boot() {
+      const [evm, svm] = await Promise.all([
+        fetchTimed(`${API}/swap/pairs?network=evm-mainnet`),
+        fetchTimed(`${API}/swap/pairs?network=svm-mainnet`),
+      ]);
+      cache['evm-mainnet'] = evm.data.pairs || [];
+      cache['svm-mainnet'] = svm.data.pairs || [];
+      document.getElementById('kpi-evm').textContent = `${cache['evm-mainnet'].length} Pairs`;
+      document.getElementById('kpi-evm-lat').textContent = `Live HTTP 200 (${evm.ms}ms)`;
+      document.getElementById('kpi-svm').textContent = `${cache['svm-mainnet'].length} Pairs`;
+      document.getElementById('kpi-svm-lat').textContent = `Live HTTP 200 (${svm.ms}ms)`;
+
+      let maxCp = 0;
+      const pBody = document.getElementById('pair-rows');
+      pBody.innerHTML = '';
+      for (const [net, list] of [['evm-mainnet', cache['evm-mainnet']], ['svm-mainnet', cache['svm-mainnet']]]) {
+        list.filter((p) => p.inputToken.symbol === 'USDC').forEach((p) => {
+          const ncp = (p.capitalProviders || []).length;
+          if (ncp > maxCp) maxCp = ncp;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td><span class="badge ${net === 'evm-mainnet' ? 'b-evm' : 'b-svm'}">${net === 'evm-mainnet' ? 'ETH' : 'SOL'}</span></td><td class="mono">USDC &rarr; <strong>${p.outputToken.symbol}</strong></td><td style="color:var(--muted);">${p.outputToken.issuer || '—'}</td><td class="mono">${ncp}</td>`;
+          pBody.appendChild(tr);
+        });
+      }
+      document.getElementById('kpi-cp').textContent = `${maxCp} CPs`;
+      populateSelector();
+      runQuotes();
+    }
+
+    document.getElementById('sel-net').onchange = () => { populateSelector(); runQuotes(); };
+    document.getElementById('sel-pair').onchange = runQuotes;
+    document.getElementById('btn-quote').onclick = runQuotes;
+    document.getElementById('btn-copy').onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById('cfg-json').textContent);
+      document.getElementById('btn-copy').textContent = 'Copied!';
+      setTimeout(() => { document.getElementById('btn-copy').textContent = 'Copy JSON'; }, 1500);
+    };
+    boot();
+  </script>
+</body>
+</html>
